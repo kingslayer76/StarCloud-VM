@@ -1,0 +1,25 @@
+# Panel-only stack. Start with:  docker compose up -d --build   then open http://<server>:8080
+# Create a .env file first (copy .env.example). Set SESSION_SECRET (32+ random characters).
+#
+# VM hosting needs KVM on the HOST. To give the container /dev/kvm, uncomment the "devices" block below
+# (only on a host where /dev/kvm exists, otherwise compose fails to start).
+services:
+  panel:
+    build: .
+    image: starcloud-panel:local
+    restart: unless-stopped
+    ports:
+      - "8080:8080"
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      PORT: "8080"
+      STARCLOUD_DATA_DIR: /app/data
+    volumes:
+      - ./docker-data/db:/app/data
+      - ./docker-data/vms:/root/vms
+    # devices:
+    #   - /dev/kvm:/dev/kvm
+    # cap_add:
+    #   - NET_ADMIN

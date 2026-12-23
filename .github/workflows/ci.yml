@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    name: Syntax, smoke test, admin UI check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci --no-audit --no-fund
+
+      - name: Syntax check (server, routes, services, browser scripts)
+        run: |
+          set -e
+          for f in app.js licenses.js routes/*.js services/*.js public/js/*.js scripts/*.js; do
+            node --check "$f"
+          done
+
+      - name: Start panel on a fresh database
+        run: |
+          mkdir -p "$RUNNER_TEMP/sc-data"
+          PORT=8080 STARCLOUD_DATA_DIR="$RUNNER_TEMP/sc-data" nohup node app.js > "$RUNNER_TEMP/panel.log" 2>&1 &
+          for i in $(seq 1 40); do
+            if curl -fs http://127.0.0.1:8080/health > /dev/null; then echo "panel is up"; exit 0; fi
+            sleep 1
+          done
+          echo "panel did not start"; cat "$RUNNER_TEMP/panel.log"; exit 1
+
+      - name: Smoke test (API, 2FA, lifecycle, webhooks)
+        run: |
+          BASE=http://127.0.0.1:8080 DATA_DIR="$RUNNER_TEMP/sc-data" ADMIN_PASSWORD=admin RECEIVER_PORT=8100 \
+            node scripts/smoke-test.js
+
+      - name: Admin UI check
+        run: B=http://127.0.0.1:8080 bash scripts/check-admin-user-ui.sh
+
+      - name: Panel log (always)
+        if: always()
+        run: cat "$RUNNER_TEMP/panel.log" || true
+
+  docker:
+    name: Docker image builds
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build image
+        run: docker build -t starcloud-panel:ci .

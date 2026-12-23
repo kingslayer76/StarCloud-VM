@@ -31,7 +31,7 @@ Test ka level:
 | 3 | Auth, accounts, guest agent | ⬜ | 2FA, lockout, password reset, sessions, owner tier, API keys, sub-users, impersonation, guest agent, sshx, noVNC |
 | 4 | Commerce + support | ⬜ | Plans/add-ons, UPI manual confirm, email verify, invoices (pending) |
 | 5 | Product lines + networking + API | ⬜ | VDS (CPU pinning, guaranteed RAM), LXD Bot Hosting (Linux only), port-forward manager, rDNS, firewall, bandwidth, public API + CLI |
-| 6 | AI + site + UX + deploy | ⬜ | AI assistant (owner/admin poora, customer limited), marketing site, Hindi/English, dashboards, Fun Mode, Docker, auto-update |
+| 6 | AI + site + UX + deploy | 🟡 | Turn 7 faisle: AI, site, Fun Mode, PWA, auto-update skip. Done: dark/light, Ctrl+K, skeleton helper, Hinglish nav labels (partial), Docker + CI |
 | Later | Roadmap | ⬜ | Multi-node cluster, storage VPS, managed DB hosting, one-click apps, reseller |
 
 ---
@@ -205,25 +205,31 @@ Hata diya gaya: custom price per order (D-5), order record table (D-6), Razorpay
 
 ---
 
-## 8. Batch 6 — AI, marketing site, UX, deploy (⬜)
+## 8. Batch 6 — AI, marketing site, UX, deploy (🟡 partial, turn 7 faisle)
 
-| # | Feature | Faisla |
-|---|---|---|
-| 6.1 | AI assistant built-in (website ke andar), default OFF | D-10 |
-| 6.2 | Do tier: owner/admin poora; customer sirf support + apna VM start/stop (confirm ke saath) | D-19 |
-| 6.3 | Provider: Google AI Studio ka free Gemini key, sirf `.env` mein | D-20 |
-| 6.4 | Customer passwords/secrets AI ko kabhi nahi | D-21 |
-| 6.5 | `public-apis/public-apis` catalog as knowledge | D-22 |
-| 6.6 | AI Log Doctor, risk gate + 60-second confirmation, immutable AI action audit | Master §8 |
-| 6.7 | Marketing site: landing, pricing, blog, ToS, status, SEO | Master §14 |
-| 6.8 | Hindi / Hinglish / English (i18n) + dark/light switch | Master §15 |
-| 6.9 | Wallpaper browser + blur/transparency | HKVM base feature, Analysis |
-| 6.10 | Fun Mode (confetti, 3D tilt, sounds) + reduced-motion | Master §15 |
-| 6.11 | Command palette (Ctrl+K), onboarding, skeleton loaders | Master §15 |
-| 6.12 | PWA + push | Master §15 |
-| 6.13 | Revenue dashboard (MRR, ARR, churn), capacity vs revenue | Master §12 |
-| 6.14 | Docker + compose, CI, tests, auto-update + rollback | Master §16, Phase 10 |
-| 6.15 | Font upload, OS icons | Analysis (SKVM, lvm-panel) |
+> **Turn 7 faisle (user ke jawab):** Q1 AI = **skip** (6.1–6.6 abhi nahi). Q2 marketing site = **skip** (6.7). Q3 language = **English + Hinglish** (poora Hindi nahi). Q4 UX = **basics** (Ctrl+K, skeleton, dark/light; PWA aur Fun Mode nahi). Q5 deploy = **Docker + CI tests** (auto-update aur rollback nahi).
+
+| # | Feature | Status | Kya hua / test |
+|---|---|---|---|
+| 6.1 | AI assistant (default OFF, D-10) | 🚫 | Turn 7: abhi skip (user ka faisla) |
+| 6.2 | AI do tier (owner/admin vs customer) | 🚫 | 6.1 ke saath skip |
+| 6.3 | Gemini key `.env` mein (D-20) | 🚫 | 6.1 ke saath skip |
+| 6.4 | Secrets AI ko kabhi nahi (D-21) | 🚫 | 6.1 ke saath skip |
+| 6.5 | public-apis catalog as knowledge (D-22) | 🚫 | 6.1 ke saath skip |
+| 6.6 | AI Log Doctor, risk gate, AI audit | 🚫 | 6.1 ke saath skip |
+| 6.7 | Marketing site (landing, pricing, blog, ToS, SEO) | 🚫 | Turn 7: abhi skip. Billing nahi, pricing static hogi; baad mein |
+| 6.8 | Hinglish / English i18n + dark/light switch | 🟡 | **Dark/light** ✅: header button (◐), `localStorage sc-theme`, default dark, CSS variable override (`public/js/ux.js`). **Language** 🟡: EN / हि button; sirf sidebar nav labels Hinglish mein (dictionary `ux.js`). Poora Hinglish translation (buttons, forms, messages) abhi pending |
+| 6.9 | Wallpaper browser + blur | 🚫 | Turn 7: basics mein nahi |
+| 6.10 | Fun Mode (confetti, tilt, sounds) | 🚫 | Turn 7: basics mein nahi. Reduced-motion ka CSS support skeleton mein hai |
+| 6.11 | Command palette (Ctrl+K), onboarding, skeleton loaders | 🟡 | **Ctrl+K** ✅ (jsdom test: open, filter, Enter, Esc; pages + theme/language actions). **Skeleton** ✅ helper `window.scSkeleton(el, lines)` + `.sc-skeleton` CSS (abhi kisi page par laga nahi). **Onboarding** ⬜ |
+| 6.12 | PWA + push | 🚫 | Turn 7: basics mein nahi (baad mein, Cloudflare HTTPS ke saath) |
+| 6.13 | Revenue dashboard (MRR, ARR, churn) | 🚫 | Billing later phase mein |
+| 6.14 | Docker + compose + CI tests | 🟡 | **Docker**: `Dockerfile` (node 22 slim, `npm ci --omit=dev`, `/health` healthcheck), `.dockerignore`, `docker-compose.yml` (panel-only; `/dev/kvm` optional). **CI**: `.github/workflows/ci.yml` (syntax check, panel start, `scripts/smoke-test.js`, admin UI check, docker build). **Verified**: prod-mode run (`npm ci --omit=dev` + `node app.js`), smoke 51/51. **Not verified**: `docker build` (sandbox mein docker nahi; CI job se verify hoga). Auto-update aur rollback 🚫 (turn 7 faisla) |
+| 6.15 | Font upload, OS icons | ⬜ | Abhi nahi (OS icons `public/js/os-icons.js` mein pehle se hain) |
+
+**Test tools (repo mein):**
+- `scripts/smoke-test.js`: live panel par 51 checks (login, 2FA, sessions, API keys, expiry, suspend, bulk, webhooks, schedules, public pages). Run: `BASE=http://127.0.0.1:8080 DATA_DIR=./data ADMIN_PASSWORD=admin node scripts/smoke-test.js`.
+- `scripts/check-admin-user-ui.sh`: admin/user UI check (34 checks).
 
 ---
 
@@ -321,7 +327,7 @@ Admin UI check: 34 passed, 0 failed. Route smoke: admin pages 200, no FATAL.
 | 3 | 0 | 15 | 2FA, API keys, guest agent, noVNC, sshx … |
 | 4 | 0 | 4 | Invoice/GST skip (sales < threshold, CA se confirm) |
 | 5 | 1 (LXD badge) | 11 | VDS, bot hosting, API, webhooks, cron |
-| 6 | 0 | 15 | AI assistant, site, i18n, PWA, Docker |
+| 6 | 4 (Ctrl+K, dark/light, skeleton helper, Docker+CI) + partial Hinglish | ~5 (onboarding, poora Hinglish, font upload, OS icons, CI verify) | AI, site, PWA, Fun Mode, auto-update: turn 7 mein skip |
 | Later | 0 | ~10 | Multi-node cluster, storage VPS, … |
 
 Approx: lagbhag 33 done, lagbhag 80 baaki (Batch 1 ke 4 partial + Later ke sath). Ye ek hi turn mein poora nahi ho sakta; har batch ko alag, testable round mein karna hoga.
@@ -352,7 +358,7 @@ Real hardware par verify baaki: real VM boot (KVM), cloud-init SSH login, OS ima
 
 **Batch 3 baaki:** CSRF origin guard (basic, done), admin reset link, impersonation check, guest agent, noVNC, sshx, TOTP ka admin reset.
 **Batch 5 baaki:** VDS, bot hosting, public `/api/v1` expansion.
-**Batch 6 baaki:** AI assistant, site, i18n, PWA, Docker.
+**Batch 6 (turn 7 faisle):** AI, site, PWA, Fun Mode skip. Baaki: poora Hinglish, onboarding, font upload, Docker build ko CI par verify.
 
 ## Appendix A — Faisle (D-list, purani docs se preserve)
 
